@@ -52,16 +52,16 @@
 		"url": "git+https://github.com/Smiduweorc/firefly.git"
 	},
 	"devDependencies": {
-		"@commitlint/cli": "^21.2.3",
-		"@commitlint/config-conventional": "^21.2.3",
+		"@commitlint/cli": "^21.3.0",
+		"@commitlint/config-conventional": "^21.3.0",
 		"@eslint/js": "^10.0.1",
-		"@types/node": "^26.6.5",
-		"eslint": "^10.12.0",
+		"@types/node": "^26.6.12",
+		"eslint": "^10.17.0",
 		"git-cliff": "^2.14.2",
-		"lefthook": "^2.2.2",
-		"tsx": "^4.23.15",
+		"lefthook": "^2.3.3",
+		"tsx": "^4.23.16",
 		"typedoc": "^0.28.20",
 		"typescript": "^6.0.3",
-		"typescript-eslint": "^8.71.2"
+		"typescript-eslint": "^8.76.0"
 	}
 }
