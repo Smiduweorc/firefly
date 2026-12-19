@@ -1,0 +1,10 @@
+# Biome checks for LF line endings. Without this, Git hands a Windows checkout
+# CRLF and the lint step fails on every file.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff2 binary
