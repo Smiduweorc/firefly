@@ -80,13 +80,6 @@ Full API reference: <https://smiduweorc.github.io/firefly/>
 - [Testing](https://smiduweorc.github.io/firefly/documents/Testing.html)
 - [Boundaries](https://smiduweorc.github.io/firefly/documents/Boundaries.html)
 
-## TypeScript 7
-
-`tsc` is TypeScript 7 (the native compiler), installed as `typescript7`. The
-`typescript` name points at `@typescript/typescript6` because TypeDoc still
-loads the TypeScript 6 JavaScript API, which TypeScript 7 does not ship. Drop
-the alias once TypeDoc supports TypeScript 7.
-
 ## License
 
 MIT
