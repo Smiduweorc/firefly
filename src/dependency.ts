@@ -5,14 +5,14 @@ import {
 	type CircuitBreakerOptions,
 	type CircuitState,
 } from "./circuit-breaker.js";
-import { systemClock, type Clock } from "./clock.js";
+import { type Clock, systemClock } from "./clock.js";
 import type { EventSink } from "./events.js";
 import { fallback } from "./fallback.js";
-import { hedge, type HedgeOptions } from "./hedge.js";
-import { stack, type Action, type Policy, type Wrapped } from "./policy.js";
+import { type HedgeOptions, hedge } from "./hedge.js";
+import { type Action, type Policy, stack, type Wrapped } from "./policy.js";
 import { RateLimiter, type RateLimiterOptions } from "./rate-limit.js";
+import { type RetryPredicate, retry } from "./retry.js";
 import { RetryBudget, type RetryBudgetOptions } from "./retry-budget.js";
-import { retry, type RetryPredicate } from "./retry.js";
 import { SingleFlight } from "./single-flight.js";
 import { timeout } from "./timeout.js";
 
@@ -214,7 +214,7 @@ export class Dependency {
 		];
 
 		this.#policy = stack(
-			...policies.filter((policy): policy is Policy => policy !== undefined)
+			...policies.filter((policy): policy is Policy => policy !== undefined),
 		);
 	}
 
@@ -237,10 +237,7 @@ export class Dependency {
 	 * The signal is passed when it is called rather than here, because it
 	 * belongs to the call and this can be called more than once.
 	 */
-	wrap<T>(
-		action: Action<T>,
-		options: Omit<CallOptions<T>, "signal"> = {}
-	): Wrapped<T> {
+	wrap<T>(action: Action<T>, options: Omit<CallOptions<T>, "signal"> = {}): Wrapped<T> {
 		// The fallback goes outside everything, so the failure it answers for is
 		// the one the caller would otherwise have caught, and the shared call
 		// goes outside the retry, so joiners share the attempts too.

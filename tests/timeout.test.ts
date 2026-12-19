@@ -101,7 +101,7 @@ test("an attempt never outlives the operation's budget", async () => {
 			maxElapsed: 2_500,
 			clock,
 		}),
-		timeout(2_000, { clock })
+		timeout(2_000, { clock }),
 	);
 
 	const call = policy(pendingAction())();
@@ -123,7 +123,7 @@ test("a deadline shorter than the remaining budget is left alone", async () => {
 			maxElapsed: 60_000,
 			clock,
 		}),
-		timeout(500, { clock })
+		timeout(500, { clock }),
 	);
 
 	const call = policy(pendingAction())();

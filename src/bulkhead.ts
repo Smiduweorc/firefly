@@ -1,7 +1,7 @@
-import { systemClock, type Clock } from "./clock.js";
+import { type Clock, systemClock } from "./clock.js";
 import { BulkheadFullError } from "./errors.js";
-import { emit, type EventSink } from "./events.js";
-import { tag, type Action, type Policy, type Wrapped } from "./policy.js";
+import { type EventSink, emit } from "./events.js";
+import { type Action, type Policy, tag, type Wrapped } from "./policy.js";
 import { cancelled } from "./signal.js";
 
 /** How a bulkhead moves its own limit in response to what it sees. */
@@ -118,7 +118,7 @@ export class Bulkhead {
 					this.#release();
 				}
 			},
-		"bulkhead"
+		"bulkhead",
 	);
 
 	async #acquire(signal: AbortSignal): Promise<void> {
@@ -190,7 +190,7 @@ export class Bulkhead {
 								new BulkheadFullError({
 									concurrency: this.concurrency,
 									queued: this.#waiting.length,
-								})
+								}),
 							);
 						})
 						.catch(() => undefined);
@@ -215,8 +215,7 @@ export class Bulkhead {
 	#release(): void {
 		// The slot is handed straight to the next waiter rather than freed and
 		// taken again, so a queued call cannot be overtaken by a new arrival.
-		const next =
-			this.#inFlight <= this.concurrency ? this.#waiting.shift() : undefined;
+		const next = this.#inFlight <= this.concurrency ? this.#waiting.shift() : undefined;
 
 		if (next) {
 			next.admit();
@@ -233,8 +232,7 @@ export class Bulkhead {
 			return;
 		}
 
-		const slow =
-			adapt.slowerThan !== undefined && elapsed >= adapt.slowerThan;
+		const slow = adapt.slowerThan !== undefined && elapsed >= adapt.slowerThan;
 
 		if (!ok || slow) {
 			this.#limit = Math.max(adapt.min, this.#limit * (adapt.decrease ?? 0.9));

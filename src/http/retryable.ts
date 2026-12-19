@@ -4,18 +4,10 @@ import { FireflyError, TimeoutError } from "../errors.js";
  * Statuses `transport` turns into a rejection when it is not given a set of
  * its own: the ones a server uses to say "not now" rather than "no".
  */
-export const retryableStatuses: readonly number[] = [
-	408, 425, 429, 500, 502, 503, 504,
-];
+export const retryableStatuses: readonly number[] = [408, 425, 429, 500, 502, 503, 504];
 
 /** Methods whose semantics allow the same request to be sent twice. */
-export const idempotentMethods: readonly string[] = [
-	"GET",
-	"HEAD",
-	"OPTIONS",
-	"PUT",
-	"DELETE",
-];
+export const idempotentMethods: readonly string[] = ["GET", "HEAD", "OPTIONS", "PUT", "DELETE"];
 
 /**
  * A response the transport is going to try again, raised so the policies above
@@ -79,7 +71,7 @@ export function retryableTransportError(error: unknown): boolean {
  */
 export function retryableApiError(
 	error: unknown,
-	statuses: readonly number[] = retryableStatuses
+	statuses: readonly number[] = retryableStatuses,
 ): boolean {
 	if (!(error instanceof Error)) {
 		return false;

@@ -1,4 +1,4 @@
-import { tag, type Action, type Policy, type Wrapped } from "./policy.js";
+import { type Action, type Policy, tag, type Wrapped } from "./policy.js";
 
 interface Call<T> {
 	readonly controller: AbortController;
@@ -67,7 +67,7 @@ export class SingleFlight<K = string> {
 				(error: unknown) => {
 					signal.removeEventListener("abort", leave);
 					reject(error);
-				}
+				},
 			);
 		});
 	}
@@ -76,8 +76,9 @@ export class SingleFlight<K = string> {
 	policy(key: K): Policy {
 		return tag(
 			<T>(action: Action<T>): Wrapped<T> =>
-				(signal?: AbortSignal): Promise<T> => this.run(key, action, signal),
-			"single-flight"
+				(signal?: AbortSignal): Promise<T> =>
+					this.run(key, action, signal),
+			"single-flight",
 		);
 	}
 

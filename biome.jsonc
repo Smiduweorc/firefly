@@ -1,0 +1,37 @@
+{
+	// .jsonc on purpose: Biome treats a comment in biome.json as a parse error and
+	// silently falls back to defaults.
+	"$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+	"files": {
+		"includes": [
+			"**",
+			"!**/dist",
+			"!**/docs",
+			"!**/node_modules",
+			"!assets",
+			"!**/*.md",
+			"!**/*.yml",
+			"!**/*.yaml"
+		]
+	},
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab",
+		"indentWidth": 4,
+		"lineEnding": "lf",
+		"lineWidth": 100
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended",
+			"suspicious": { "noConsole": "error" },
+			"style": { "useConst": "error" }
+		}
+	},
+	"javascript": {
+		"formatter": { "quoteStyle": "double", "semicolons": "always", "trailingCommas": "all" }
+	},
+	"json": { "formatter": { "indentStyle": "tab" } }
+}

@@ -1,11 +1,11 @@
 import type { Backoff } from "./backoff.js";
 import { inherit } from "./call.js";
-import { systemClock, type Clock } from "./clock.js";
+import { type Clock, systemClock } from "./clock.js";
 import { HedgeAbandonedError } from "./errors.js";
-import { emit, type EventSink } from "./events.js";
-import { tag, type Action, type Policy, type Wrapped } from "./policy.js";
+import { type EventSink, emit } from "./events.js";
+import { type Action, type Policy, tag, type Wrapped } from "./policy.js";
 import type { RetryBudget } from "./retry-budget.js";
-import { cancelled, derive, type Derived } from "./signal.js";
+import { cancelled, type Derived, derive } from "./signal.js";
 
 /** Configuration for {@link hedge}. */
 export interface HedgeOptions {
@@ -77,7 +77,8 @@ export function hedge(options: HedgeOptions): Policy {
 			? (): number => options.delay as number
 			: (started: number): number => (options.delay as Backoff)(started);
 
-	const policy: Policy = <T>(action: Action<T>): Wrapped<T> =>
+	const policy: Policy =
+		<T>(action: Action<T>): Wrapped<T> =>
 		async (signal?: AbortSignal): Promise<T> => {
 			const outer = signal ?? new AbortController().signal;
 			const branches = new Map<number, Derived>();
@@ -129,9 +130,9 @@ export function hedge(options: HedgeOptions): Policy {
 					const outcome =
 						started < options.attempts && !exhausted
 							? await Promise.race([
-								...waiting,
-								tick(clock, delayFor(started), timer.signal),
-							])
+									...waiting,
+									tick(clock, delayFor(started), timer.signal),
+								])
 							: await Promise.race(waiting);
 
 					timer.abort(cancelled);
@@ -181,10 +182,7 @@ export function hedge(options: HedgeOptions): Policy {
 	return tag(policy, "hedge");
 }
 
-async function settle<T>(
-	index: number,
-	work: Promise<T>
-): Promise<Outcome<T>> {
+async function settle<T>(index: number, work: Promise<T>): Promise<Outcome<T>> {
 	try {
 		return { index, ok: true, value: await work };
 	} catch (error) {
@@ -193,11 +191,7 @@ async function settle<T>(
 }
 
 /** Resolves with nothing when the delay passes, and never when it is cancelled. */
-async function tick(
-	clock: Clock,
-	ms: number,
-	cancel: AbortSignal
-): Promise<undefined> {
+async function tick(clock: Clock, ms: number, cancel: AbortSignal): Promise<undefined> {
 	try {
 		await clock.sleep(ms, cancel);
 	} catch {

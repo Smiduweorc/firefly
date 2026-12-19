@@ -1,4 +1,4 @@
-import { emit, type EventSink } from "./events.js";
+import { type EventSink, emit } from "./events.js";
 import type { Action, TypedPolicy, Wrapped } from "./policy.js";
 
 /** Configuration for {@link fallback}. */
@@ -32,7 +32,7 @@ export interface FallbackOptions {
  */
 export function fallback<T>(
 	handler: (error: unknown) => T | Promise<T>,
-	options: FallbackOptions = {}
+	options: FallbackOptions = {},
 ): TypedPolicy<T> {
 	return (action: Action<T>): Wrapped<T> =>
 		async (signal?: AbortSignal): Promise<T> => {

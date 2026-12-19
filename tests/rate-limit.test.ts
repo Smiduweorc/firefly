@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { RateLimitError, RateLimiter, type FireflyEvent } from "../index.js";
+import { type FireflyEvent, RateLimitError, RateLimiter } from "../index.js";
 import { VirtualClock } from "./virtual-clock.js";
 
 test("spends the burst without waiting", async () => {
@@ -63,7 +63,7 @@ test("refuses rather than waits when told to", async () => {
 	assert.equal(events.length, 1);
 	assert.deepEqual(
 		events.map(({ call: _call, ...rest }) => rest),
-		[{ type: "rate-limited", retryAt: 1_000, rejected: true }]
+		[{ type: "rate-limited", retryAt: 1_000, rejected: true }],
 	);
 });
 

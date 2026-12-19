@@ -43,11 +43,7 @@ export function exponential(options: ExponentialOptions): Backoff {
 	const factor = options.factor ?? 2;
 	const max = options.max ?? Number.POSITIVE_INFINITY;
 
-	return (attempt) =>
-		applyJitter(
-			Math.min(options.base * factor ** (attempt - 1), max),
-			options
-		);
+	return (attempt) => applyJitter(Math.min(options.base * factor ** (attempt - 1), max), options);
 }
 
 /** The same delay after every failure, jittered. */
@@ -59,16 +55,12 @@ export function constant(delay: number, options: JitterOptions = {}): Backoff {
  * The delays in `delays`, in order, repeating the last one once the list runs
  * out, so a schedule shorter than the attempt count still answers.
  */
-export function fromList(
-	delays: readonly number[],
-	options: JitterOptions = {}
-): Backoff {
+export function fromList(delays: readonly number[], options: JitterOptions = {}): Backoff {
 	if (delays.length === 0) {
 		throw new RangeError("fromList needs at least one delay");
 	}
 
-	return (attempt) =>
-		applyJitter(delays[Math.min(attempt, delays.length) - 1] ?? 0, options);
+	return (attempt) => applyJitter(delays[Math.min(attempt, delays.length) - 1] ?? 0, options);
 }
 
 function applyJitter(delay: number, options: JitterOptions): number {

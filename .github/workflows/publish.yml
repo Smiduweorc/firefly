@@ -52,30 +52,31 @@ jobs:
           git merge-base --is-ancestor HEAD "origin/${{ github.event.repository.default_branch }}" \
             || { echo "::error::$TAG is not on ${{ github.event.repository.default_branch }}"; exit 1; }
 
-      # Node 24 ships npm 11, which trusted publishing needs (>= 11.5.1).
+      # Node 26 ships an npm new enough for trusted publishing (>= 11.5.1).
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 24.x
-          cache: npm
+          node-version: 26.x
 
-      - name: Update npm
-        run: npm install -g npm@latest
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
 
       - name: Install dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Lint
-        run: npm run lint
+        run: bun run lint
 
       - name: Typecheck
-        run: npm run typecheck
+        run: bun run typecheck
 
       - name: Run tests
-        run: npm test
+        run: bun run test
 
       - name: Build
-        run: npm run build
+        run: bun run build
 
       # Prereleases (v1.2.0-rc.1) are staged under "next" so `npm i <pkg>` never picks them.
       - name: Stage publish (approve with 2FA on npm)

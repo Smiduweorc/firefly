@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-	constant,
-	fallback,
-	retry,
-	retryAnything,
-	type FireflyEvent,
-} from "../index.js";
+import { constant, type FireflyEvent, fallback, retry, retryAnything } from "../index.js";
 import { VirtualClock } from "./virtual-clock.js";
 
 test("passes a success through untouched", async () => {
@@ -46,7 +40,7 @@ test("a failure shouldFallback declines is rethrown unchanged", async () => {
 		})(async () => {
 			throw failure;
 		})(),
-		(error) => error === failure
+		(error) => error === failure,
 	);
 });
 
@@ -58,7 +52,7 @@ test("the caller's abort is not answered for", async () => {
 		fallback(() => "stale")(async (signal) => {
 			throw signal.reason;
 		})(controller.signal),
-		/caller gave up/
+		/caller gave up/,
 	);
 });
 
@@ -79,7 +73,7 @@ test("wraps a whole stack, and sees the failure it ended with", async () => {
 		policy(async () => {
 			calls++;
 			throw new Error("upstream is down");
-		})
+		}),
 	)();
 
 	await clock.runAll();
@@ -88,7 +82,7 @@ test("wraps a whole stack, and sees the failure it ended with", async () => {
 	assert.equal(calls, 2);
 	assert.deepEqual(
 		events.map((event) => event.type),
-		["fallback"]
+		["fallback"],
 	);
 });
 

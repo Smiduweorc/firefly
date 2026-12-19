@@ -43,10 +43,7 @@ export class RetryBudget {
 
 	/** Records that a call started, which is what earns the budget back. */
 	record(): void {
-		this.#tokens = Math.min(
-			this.#options.capacity,
-			this.#tokens + this.#options.ratio
-		);
+		this.#tokens = Math.min(this.#options.capacity, this.#tokens + this.#options.ratio);
 	}
 
 	/** Spends one retry if there is one to spend. */

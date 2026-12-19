@@ -8,7 +8,7 @@ Retries, timeouts, circuit breakers, bulkheads, rate limits and hedging for the 
 npm install firefly-limiter
 ```
 
-Node 22 or later, ESM only. CI runs Node 22 and 24 on Linux, Windows and macOS. No runtime dependencies, and nothing runs at import time.
+Node 26 or later, ESM only. CI runs the tests on Bun and on Node 26, on Linux, Windows and macOS. No runtime dependencies, and nothing runs at import time.
 
 ## Example
 
@@ -79,6 +79,13 @@ Full API reference: <https://smiduweorc.github.io/firefly/>
 - [HTTP](https://smiduweorc.github.io/firefly/documents/HTTP.html), including use with Aphid and dung beetle clients
 - [Testing](https://smiduweorc.github.io/firefly/documents/Testing.html)
 - [Boundaries](https://smiduweorc.github.io/firefly/documents/Boundaries.html)
+
+## TypeScript 7
+
+`tsc` is TypeScript 7 (the native compiler), installed as `typescript7`. The
+`typescript` name points at `@typescript/typescript6` because TypeDoc still
+loads the TypeScript 6 JavaScript API, which TypeScript 7 does not ship. Drop
+the alias once TypeDoc supports TypeScript 7.
 
 ## License
 

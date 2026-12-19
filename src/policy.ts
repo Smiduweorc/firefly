@@ -59,7 +59,8 @@ const places: Record<PolicyKind, string> = {
 	"circuit-breaker":
 		"inside the retry and outside the waiting policies, so an open circuit refuses instead of queueing for a slot it will not use",
 	"rate-limiter": "outside the bulkhead, so waiting for a token does not hold a concurrency slot",
-	bulkhead: "directly around the work, where the count of in-flight attempts is the thing being bounded",
+	bulkhead:
+		"directly around the work, where the count of in-flight attempts is the thing being bounded",
 	timeout: "innermost, because it is a deadline per attempt and not a budget for the operation",
 };
 
@@ -113,15 +114,12 @@ export const stack: Stack = Object.assign(
 	},
 	{
 		unchecked: (...policies: Policy[]): Policy => compose(policies),
-	}
+	},
 );
 
 function compose(policies: Policy[]): Policy {
 	return <T>(action: Action<T>): Wrapped<T> => {
-		const composed = policies.reduceRight<Action<T>>(
-			(inner, policy) => policy(inner),
-			action
-		);
+		const composed = policies.reduceRight<Action<T>>((inner, policy) => policy(inner), action);
 
 		return (signal) => composed(signal ?? new AbortController().signal);
 	};
@@ -139,7 +137,7 @@ function check(policies: Policy[]): void {
 		if (order.indexOf(outer) > order.indexOf(inner)) {
 			throw new TypeError(
 				`${outer} was placed outside ${inner}. A ${outer} belongs ${places[outer]}. ` +
-					"Reorder the stack, or use stack.unchecked if this arrangement is deliberate."
+					"Reorder the stack, or use stack.unchecked if this arrangement is deliberate.",
 			);
 		}
 	}

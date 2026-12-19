@@ -35,22 +35,19 @@ test("refuses once the queue is full as well", async () => {
 	const running = bulkhead.policy(async () => work.promise)();
 	const queued = bulkhead.policy(async () => work.promise)();
 
-	await assert.rejects(
-		bulkhead.policy(async () => "third")(),
-		(error: unknown) => {
-			assert.ok(error instanceof BulkheadFullError);
-			assert.equal(error.concurrency, 1);
-			assert.equal(error.queued, 1);
-			return true;
-		}
-	);
+	await assert.rejects(bulkhead.policy(async () => "third")(), (error: unknown) => {
+		assert.ok(error instanceof BulkheadFullError);
+		assert.equal(error.concurrency, 1);
+		assert.equal(error.queued, 1);
+		return true;
+	});
 
 	work.resolve("done");
 	await Promise.all([running, queued]);
 
 	assert.deepEqual(
 		events.map((event) => event.type),
-		["bulkhead-queued", "bulkhead-rejected"]
+		["bulkhead-queued", "bulkhead-rejected"],
 	);
 });
 
@@ -71,7 +68,7 @@ test("a slot is released when the work fails", async () => {
 	await assert.rejects(
 		bulkhead.policy(async () => {
 			throw new Error("nope");
-		})()
+		})(),
 	);
 
 	assert.equal(bulkhead.inFlight, 0);
@@ -189,7 +186,7 @@ test("the limit shrinks on failures and grows again under pressure", async () =>
 		await assert.rejects(
 			bulkhead.policy(async () => {
 				throw new Error("upstream is down");
-			})()
+			})(),
 		);
 	}
 

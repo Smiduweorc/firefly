@@ -27,20 +27,19 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
-          node-version-file: .nvmrc
-          cache: npm
+          bun-version-file: package.json
 
       - name: Install dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       # Fails on a broken link or an unresolved reference: typedoc.json sets
       # treatWarningsAsErrors. On a pull request this is the whole job, since
       # the test matrix skips markdown-only changes.
       - name: Build the site
-        run: npm run docs
+        run: bun run docs
 
       # enablement turns Pages on via the API if the repository has not had it
       # switched on yet, so a fresh clone of this repo deploys without a manual

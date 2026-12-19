@@ -1,12 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-	CircuitBreaker,
-	CircuitOpenError,
-	TimeoutError,
-	type FireflyEvent,
-} from "../index.js";
+import { CircuitBreaker, CircuitOpenError, type FireflyEvent, TimeoutError } from "../index.js";
 import { deferred, VirtualClock } from "./virtual-clock.js";
 
 function failing(error: unknown): () => Promise<never> {
@@ -63,7 +58,7 @@ test("a success closes the circuit again after one trial call", async () => {
 
 	assert.deepEqual(
 		events.map((event) => event.type),
-		["circuit-open", "circuit-half-open", "circuit-close"]
+		["circuit-open", "circuit-half-open", "circuit-close"],
 	);
 });
 
@@ -88,7 +83,7 @@ test("only one call is let through while a trial is in flight", async () => {
 
 	let release!: () => void;
 	const trial = breaker.policy(
-		() => new Promise<string>((resolve) => (release = () => resolve("ok")))
+		() => new Promise<string>((resolve) => (release = () => resolve("ok"))),
 	)();
 
 	await assert.rejects(breaker.policy(async () => "ok")(), CircuitOpenError);
@@ -309,9 +304,7 @@ test("opens once when more calls fail together than the threshold", async () => 
 	});
 
 	const held = deferred<string>();
-	const calls = Array.from({ length: 6 }, () =>
-		breaker.policy(async () => held.promise)()
-	);
+	const calls = Array.from({ length: 6 }, () => breaker.policy(async () => held.promise)());
 
 	await clock.advance(400);
 	held.reject(new Error("down"));

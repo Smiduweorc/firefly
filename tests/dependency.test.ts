@@ -6,9 +6,9 @@ import {
 	constant,
 	Dependency,
 	exponential,
+	type FireflyEvent,
 	retryAnything,
 	TimeoutError,
-	type FireflyEvent,
 } from "../index.js";
 import { pendingAction, VirtualClock } from "./virtual-clock.js";
 
@@ -74,10 +74,7 @@ test("retries, then reports the failure the work produced", async () => {
 	await rejects;
 
 	assert.equal(calls, 3);
-	assert.deepEqual(
-		events.filter((event) => event.type === "retry").length,
-		2
-	);
+	assert.deepEqual(events.filter((event) => event.type === "retry").length, 2);
 });
 
 test("the breaker sees every attempt, not one outage", async () => {
@@ -243,7 +240,7 @@ test("a fallback answers once the call has failed all the way through", async ()
 			calls++;
 			throw new Error("upstream is down");
 		},
-		{ fallback: () => "stale" }
+		{ fallback: () => "stale" },
 	);
 
 	await clock.runAll();
@@ -276,9 +273,9 @@ test("a fallback that throws declines, and the failure stands", async () => {
 				fallback: (error) => {
 					throw error;
 				},
-			}
+			},
 		),
-		(error) => error === failure
+		(error) => error === failure,
 	);
 });
 
@@ -297,7 +294,7 @@ test("a fallback answers for a refusal as well as for a failure", async () => {
 	await assert.rejects(
 		dependency.run(async () => {
 			throw new Error("upstream is down");
-		})
+		}),
 	);
 	assert.equal(dependency.health().circuit, "open");
 

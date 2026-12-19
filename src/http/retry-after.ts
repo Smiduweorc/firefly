@@ -6,10 +6,7 @@
  * malformed or already-past value is `undefined`, because a header nobody can
  * parse should not become a wait nobody asked for.
  */
-export function parseRetryAfter(
-	value: string | null | undefined,
-	now: number
-): number | undefined {
+export function parseRetryAfter(value: string | null | undefined, now: number): number | undefined {
 	if (!value) {
 		return undefined;
 	}

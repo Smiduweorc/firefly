@@ -5,12 +5,12 @@ import {
 	CircuitBreaker,
 	constant,
 	Dependency,
+	type FireflyEvent,
 	hedge,
 	retry,
 	retryAnything,
 	stack,
 	timeout,
-	type FireflyEvent,
 } from "../index.js";
 import { pendingAction, VirtualClock } from "./virtual-clock.js";
 
@@ -39,7 +39,7 @@ test("every event from one call carries the same id", async () => {
 			clock,
 		}),
 		breaker.policy,
-		timeout(50, { onEvent, clock })
+		timeout(50, { onEvent, clock }),
 	);
 
 	const call = policy(pendingAction())();
@@ -53,7 +53,7 @@ test("every event from one call carries the same id", async () => {
 	assert.equal(ids.size, 1);
 	assert.deepEqual(
 		events.map((event) => event.type),
-		["attempt", "timeout", "retry", "attempt", "timeout"]
+		["attempt", "timeout", "retry", "attempt", "timeout"],
 	);
 });
 
@@ -85,7 +85,7 @@ test("a hedged branch keeps the id of the call it belongs to", async () => {
 
 	const policy = stack(
 		hedge({ attempts: 2, delay: 100, onEvent, clock }),
-		timeout(50, { onEvent, clock })
+		timeout(50, { onEvent, clock }),
 	);
 
 	const call = policy(pendingAction())();

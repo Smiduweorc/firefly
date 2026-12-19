@@ -10,7 +10,7 @@ test("exponential grows by the factor and stops at max", () => {
 
 	assert.deepEqual(
 		[1, 2, 3, 4].map((attempt) => schedule(attempt)),
-		[100, 200, 400, 500]
+		[100, 200, 400, 500],
 	);
 });
 
@@ -19,7 +19,7 @@ test("exponential takes a factor other than two", () => {
 
 	assert.deepEqual(
 		[1, 2, 3].map((attempt) => schedule(attempt)),
-		[10, 30, 90]
+		[10, 30, 90],
 	);
 });
 
@@ -38,7 +38,7 @@ test("constant ignores the attempt number", () => {
 
 	assert.deepEqual(
 		[1, 5, 50].map((attempt) => schedule(attempt)),
-		[250, 250, 250]
+		[250, 250, 250],
 	);
 });
 
@@ -47,7 +47,7 @@ test("fromList walks the list and then repeats its last delay", () => {
 
 	assert.deepEqual(
 		[1, 2, 3, 4].map((attempt) => schedule(attempt)),
-		[100, 500, 500, 500]
+		[100, 500, 500, 500],
 	);
 });
 

@@ -3,17 +3,17 @@ import { getEventListeners } from "node:events";
 import { test } from "node:test";
 
 import {
+	type Action,
 	constant,
 	Dependency,
-	hedge,
-	HedgeAbandonedError,
-	retryAnything,
-	RetryBudget,
-	stack,
-	timeout,
-	TimeoutError,
-	type Action,
 	type FireflyEvent,
+	HedgeAbandonedError,
+	hedge,
+	RetryBudget,
+	retryAnything,
+	stack,
+	TimeoutError,
+	timeout,
 } from "../index.js";
 import { VirtualClock } from "./virtual-clock.js";
 
@@ -21,7 +21,7 @@ import { VirtualClock } from "./virtual-clock.js";
 function answersIn(
 	clock: VirtualClock,
 	ms: number[],
-	value = "answer"
+	value = "answer",
 ): { action: Action<string>; signals: AbortSignal[] } {
 	const signals: AbortSignal[] = [];
 
@@ -112,7 +112,7 @@ test("reports each attempt beyond the first", async () => {
 		[
 			{ type: "hedge", attempt: 2, sameCall: true },
 			{ type: "hedge", attempt: 3, sameCall: true },
-		]
+		],
 	);
 });
 
@@ -181,9 +181,7 @@ test("the caller's abort ends every attempt", async () => {
 	const controller = new AbortController();
 	const { action, signals } = answersIn(clock, [10_000]);
 
-	const call = hedge({ attempts: 2, delay: 100, clock })(action)(
-		controller.signal
-	);
+	const call = hedge({ attempts: 2, delay: 100, clock })(action)(controller.signal);
 
 	const rejects = assert.rejects(call, /caller gave up/);
 	await clock.advance(150);
@@ -200,7 +198,7 @@ test("a deadline inside the hedge applies to each attempt on its own", async () 
 
 	const call = stack(
 		hedge({ attempts: 2, delay: 100, clock }),
-		timeout(500, { clock })
+		timeout(500, { clock }),
 	)(action)();
 
 	const rejects = assert.rejects(call, TimeoutError);
@@ -228,7 +226,7 @@ test("a budget stops the hedge from doubling load it cannot afford", async () =>
 	assert.equal(signals.length, 2);
 	assert.deepEqual(
 		events.map((event) => event.type),
-		["hedge", "budget-exhausted"]
+		["hedge", "budget-exhausted"],
 	);
 
 	// The two that did start still race each other to the end.

@@ -1,13 +1,9 @@
-import { systemClock, type Clock } from "../clock.js";
-import { emit, type EventSink } from "../events.js";
+import { type Clock, systemClock } from "../clock.js";
+import { type EventSink, emit } from "../events.js";
 import type { Action, Policy } from "../policy.js";
 import type { ByRequest } from "./by-request.js";
 import { parseRetryAfter } from "./retry-after.js";
-import {
-	idempotentMethods,
-	RetryableResponseError,
-	retryableStatuses,
-} from "./retryable.js";
+import { idempotentMethods, RetryableResponseError, retryableStatuses } from "./retryable.js";
 
 /**
  * Sends one `Request` and resolves with the response.
@@ -96,7 +92,7 @@ export interface TransportOptions {
 export function transport(
 	send: Transport,
 	policy: Policy | ByRequest,
-	options: TransportOptions = {}
+	options: TransportOptions = {},
 ): Transport {
 	const statuses = new Set(options.retryStatuses ?? retryableStatuses);
 	const clock = options.clock ?? systemClock;
@@ -104,8 +100,7 @@ export function transport(
 	const maxReplayBytes = options.maxReplayBytes ?? 1024 * 1024;
 
 	return async (request: Request): Promise<Response> => {
-		const chosen =
-			typeof policy === "function" ? policy : policy.forRequest(request);
+		const chosen = typeof policy === "function" ? policy : policy.forRequest(request);
 
 		let mayRetry = allowsRetry(request, options);
 		let replay: Uint8Array | undefined;
@@ -149,7 +144,7 @@ export function transport(
 				throw (
 					failure ??
 					new Error(
-						`${request.method} ${request.url} cannot be sent again: its body is not replayable`
+						`${request.method} ${request.url} cannot be sent again: its body is not replayable`,
 					)
 				);
 			}
@@ -181,10 +176,7 @@ export function transport(
 			}
 
 			if (response.status === 429 || response.status === 503) {
-				const after = parseRetryAfter(
-					response.headers.get("retry-after"),
-					clock.now()
-				);
+				const after = parseRetryAfter(response.headers.get("retry-after"), clock.now());
 
 				if (after !== undefined) {
 					// Absorbed into the next attempt rather than added to it, so a
@@ -215,10 +207,7 @@ export function transport(
 	};
 }
 
-function declaredSize(
-	request: Request,
-	options: TransportOptions
-): number | undefined {
+function declaredSize(request: Request, options: TransportOptions): number | undefined {
 	if (options.bodySize) {
 		return options.bodySize(request);
 	}
@@ -237,10 +226,7 @@ function allowsRetry(request: Request, options: TransportOptions): boolean {
 		return true;
 	}
 
-	return (
-		options.retryUnsafeMethods === true ||
-		request.headers.has("idempotency-key")
-	);
+	return options.retryUnsafeMethods === true || request.headers.has("idempotency-key");
 }
 
 /**
@@ -250,7 +236,7 @@ function allowsRetry(request: Request, options: TransportOptions): boolean {
  */
 async function keep(
 	body: ReadableStream<Uint8Array>,
-	cap: number
+	cap: number,
 ): Promise<Uint8Array | ReadableStream<Uint8Array>> {
 	const reader = body.getReader();
 	const chunks: Uint8Array[] = [];
@@ -306,7 +292,7 @@ function build(
 	request: Request,
 	signal: AbortSignal,
 	replay: Uint8Array | undefined,
-	oversized: ReadableStream<Uint8Array> | undefined
+	oversized: ReadableStream<Uint8Array> | undefined,
 ): Request {
 	if (replay) {
 		return new Request(request, { body: replay, signal });

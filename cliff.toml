@@ -1,6 +1,6 @@
 # git-cliff configuration: https://git-cliff.org/docs/configuration
 # Generates CHANGELOG.md from Conventional Commits. Run with
-# `npm run changelog`.
+# `bun run changelog`.
 
 [changelog]
 header = """

@@ -1,20 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-	constant,
-	retry,
-	retryAnything,
-	RetryBudget,
-	type FireflyEvent,
-} from "../index.js";
+import { constant, type FireflyEvent, RetryBudget, retry, retryAnything } from "../index.js";
 import { VirtualClock } from "./virtual-clock.js";
 
 const backoff = constant(1_000, { jitter: "none" });
 
 test("returns the first success without waiting", async () => {
 	const clock = new VirtualClock();
-	const result = await retry({ attempts: 3, backoff, shouldRetry: retryAnything, clock })(async () => "ok")();
+	const result = await retry({ attempts: 3, backoff, shouldRetry: retryAnything, clock })(
+		async () => "ok",
+	)();
 
 	assert.equal(result, "ok");
 	assert.equal(clock.now(), 0);
@@ -87,11 +83,13 @@ test("an abort by the caller propagates instead of being retried", async () => {
 	const controller = new AbortController();
 	let calls = 0;
 
-	const call = retry({ attempts: 5, backoff, shouldRetry: retryAnything, clock })(async (signal) => {
-		calls++;
-		controller.abort(new Error("caller gave up"));
-		throw signal.reason;
-	})(controller.signal);
+	const call = retry({ attempts: 5, backoff, shouldRetry: retryAnything, clock })(
+		async (signal) => {
+			calls++;
+			controller.abort(new Error("caller gave up"));
+			throw signal.reason;
+		},
+	)(controller.signal);
 
 	await assert.rejects(call, /caller gave up/);
 	assert.equal(calls, 1);
@@ -135,7 +133,7 @@ test("reports every attempt and every wait", async () => {
 
 	assert.deepEqual(
 		events.map((event) => event.type),
-		["attempt", "retry", "attempt"]
+		["attempt", "retry", "attempt"],
 	);
 });
 
@@ -218,11 +216,11 @@ test("running out of budget reports it and rethrows the failure", async () => {
 		})(async () => {
 			throw failure;
 		})(),
-		(error) => error === failure
+		(error) => error === failure,
 	);
 
 	assert.deepEqual(
 		events.map((event) => event.type),
-		["attempt", "budget-exhausted"]
+		["attempt", "budget-exhausted"],
 	);
 });

@@ -1,26 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-
-import {
-	BulkheadFullError,
-	CircuitOpenError,
-	constant,
-	hedge,
-	retry,
-	stack,
-	timeout,
-	TimeoutError,
-	type FireflyEvent,
-} from "../index.js";
 import {
 	byRequest,
 	parseRetryAfter,
 	RetryableResponseError,
 	retryableApiError,
 	retryableTransportError,
-	transport,
 	type Transport,
+	transport,
 } from "../http.js";
+import {
+	BulkheadFullError,
+	CircuitOpenError,
+	constant,
+	type FireflyEvent,
+	hedge,
+	retry,
+	stack,
+	TimeoutError,
+	timeout,
+} from "../index.js";
 import { VirtualClock } from "./virtual-clock.js";
 
 const backoff = constant(1_000, { jitter: "none" });
@@ -46,9 +45,13 @@ function replies(...responses: (() => Response)[]): {
 test("a response the policy does not retry comes back untouched", async () => {
 	const clock = new VirtualClock();
 	const { send, sent } = replies(() => new Response("body", { status: 404 }));
-	const send404 = transport(send, retry({ attempts: 3, backoff, shouldRetry: retryableTransportError, clock }), {
-		clock,
-	});
+	const send404 = transport(
+		send,
+		retry({ attempts: 3, backoff, shouldRetry: retryableTransportError, clock }),
+		{
+			clock,
+		},
+	);
 
 	const response = await send404(new Request("https://api.test/things"));
 
@@ -61,9 +64,11 @@ test("a response the policy does not retry comes back untouched", async () => {
 test("a retryable status is retried and the last response is returned whole", async () => {
 	const clock = new VirtualClock();
 	const { send, sent } = replies(() => new Response("busy", { status: 503 }));
-	const call = transport(send, retry({ attempts: 3, backoff, shouldRetry: retryableTransportError, clock }), { clock })(
-		new Request("https://api.test/things")
-	);
+	const call = transport(
+		send,
+		retry({ attempts: 3, backoff, shouldRetry: retryableTransportError, clock }),
+		{ clock },
+	)(new Request("https://api.test/things"));
 
 	await clock.runAll();
 	const response = await call;
@@ -77,10 +82,15 @@ test("a retryable status is retried and the last response is returned whole", as
 test("a response that is discarded has its body cancelled", async () => {
 	const clock = new VirtualClock();
 	const busy = new Response("busy", { status: 503 });
-	const { send } = replies(() => busy, () => new Response("ok"));
-	const call = transport(send, retry({ attempts: 2, backoff, shouldRetry: retryableTransportError, clock }), { clock })(
-		new Request("https://api.test/things")
+	const { send } = replies(
+		() => busy,
+		() => new Response("ok"),
 	);
+	const call = transport(
+		send,
+		retry({ attempts: 2, backoff, shouldRetry: retryableTransportError, clock }),
+		{ clock },
+	)(new Request("https://api.test/things"));
 
 	await clock.runAll();
 	const response = await call;
@@ -93,12 +103,14 @@ test("Retry-After in seconds is absorbed into the wait before the next attempt",
 	const clock = new VirtualClock();
 	const { send, sent } = replies(
 		() => new Response(null, { status: 429, headers: { "retry-after": "2" } }),
-		() => new Response("ok")
+		() => new Response("ok"),
 	);
 
-	const call = transport(send, retry({ attempts: 2, backoff, shouldRetry: retryableTransportError, clock }), { clock })(
-		new Request("https://api.test/things")
-	);
+	const call = transport(
+		send,
+		retry({ attempts: 2, backoff, shouldRetry: retryableTransportError, clock }),
+		{ clock },
+	)(new Request("https://api.test/things"));
 
 	await clock.runAll();
 	await call;
@@ -112,12 +124,14 @@ test("Retry-After as an HTTP-date is honoured too", async () => {
 	const when = new Date(clock.now() + 4_000).toUTCString();
 	const { send } = replies(
 		() => new Response(null, { status: 503, headers: { "retry-after": when } }),
-		() => new Response("ok")
+		() => new Response("ok"),
 	);
 
-	const call = transport(send, retry({ attempts: 2, backoff, shouldRetry: retryableTransportError, clock }), { clock })(
-		new Request("https://api.test/things")
-	);
+	const call = transport(
+		send,
+		retry({ attempts: 2, backoff, shouldRetry: retryableTransportError, clock }),
+		{ clock },
+	)(new Request("https://api.test/things"));
 
 	await clock.runAll();
 	await call;
@@ -129,13 +143,17 @@ test("a Retry-After longer than the ceiling is clamped to it", async () => {
 	const clock = new VirtualClock();
 	const { send } = replies(
 		() => new Response(null, { status: 429, headers: { "retry-after": "3600" } }),
-		() => new Response("ok")
+		() => new Response("ok"),
 	);
 
-	const call = transport(send, retry({ attempts: 2, backoff, shouldRetry: retryableTransportError, clock }), {
-		clock,
-		maxRetryAfter: 5_000,
-	})(new Request("https://api.test/things"));
+	const call = transport(
+		send,
+		retry({ attempts: 2, backoff, shouldRetry: retryableTransportError, clock }),
+		{
+			clock,
+			maxRetryAfter: 5_000,
+		},
+	)(new Request("https://api.test/things"));
 
 	await clock.runAll();
 	await call;
@@ -147,11 +165,15 @@ test("every attempt is sent with a body of its own", async () => {
 	const clock = new VirtualClock();
 	const { send, sent } = replies(() => new Response(null, { status: 500 }));
 
-	const call = transport(send, retry({ attempts: 3, backoff, shouldRetry: retryableTransportError, clock }), { clock })(
+	const call = transport(
+		send,
+		retry({ attempts: 3, backoff, shouldRetry: retryableTransportError, clock }),
+		{ clock },
+	)(
 		new Request("https://api.test/things", {
 			method: "PUT",
 			body: JSON.stringify({ id: 1 }),
-		})
+		}),
 	);
 
 	await clock.runAll();
@@ -160,11 +182,7 @@ test("every attempt is sent with a body of its own", async () => {
 	const body = JSON.stringify({ id: 1 });
 
 	assert.equal(sent.length, 3);
-	assert.deepEqual(await Promise.all(sent.map((request) => request.text())), [
-		body,
-		body,
-		body,
-	]);
+	assert.deepEqual(await Promise.all(sent.map((request) => request.text())), [body, body, body]);
 });
 
 test("a POST is sent once, however many attempts the policy has", async () => {
@@ -174,7 +192,7 @@ test("a POST is sent once, however many attempts the policy has", async () => {
 	const response = await transport(
 		send,
 		retry({ attempts: 3, backoff, shouldRetry: retryableTransportError, clock }),
-		{ clock }
+		{ clock },
 	)(new Request("https://api.test/things", { method: "POST", body: "{}" }));
 
 	assert.equal(sent.length, 1);
@@ -186,15 +204,19 @@ test("a POST carrying an Idempotency-Key is retried", async () => {
 	const clock = new VirtualClock();
 	const { send, sent } = replies(
 		() => new Response(null, { status: 503 }),
-		() => new Response("ok")
+		() => new Response("ok"),
 	);
 
-	const call = transport(send, retry({ attempts: 3, backoff, shouldRetry: retryableTransportError, clock }), { clock })(
+	const call = transport(
+		send,
+		retry({ attempts: 3, backoff, shouldRetry: retryableTransportError, clock }),
+		{ clock },
+	)(
 		new Request("https://api.test/things", {
 			method: "POST",
 			body: "{}",
 			headers: { "idempotency-key": "8f1b" },
-		})
+		}),
 	);
 
 	await clock.runAll();
@@ -206,13 +228,17 @@ test("retryUnsafeMethods answers the question the transport cannot", async () =>
 	const clock = new VirtualClock();
 	const { send, sent } = replies(
 		() => new Response(null, { status: 503 }),
-		() => new Response("ok")
+		() => new Response("ok"),
 	);
 
-	const call = transport(send, retry({ attempts: 3, backoff, shouldRetry: retryableTransportError, clock }), {
-		clock,
-		retryUnsafeMethods: true,
-	})(new Request("https://api.test/things", { method: "PATCH", body: "{}" }));
+	const call = transport(
+		send,
+		retry({ attempts: 3, backoff, shouldRetry: retryableTransportError, clock }),
+		{
+			clock,
+			retryUnsafeMethods: true,
+		},
+	)(new Request("https://api.test/things", { method: "PATCH", body: "{}" }));
 
 	await clock.runAll();
 	await call;
@@ -231,7 +257,7 @@ test("a request that cannot be replayed is not sent again after a rejection", as
 			throw failure;
 		},
 		retry({ attempts: 3, backoff, shouldRetry: retryableTransportError, clock }),
-		{ clock }
+		{ clock },
 	)(new Request("https://api.test/things", { method: "POST", body: "{}" }));
 
 	const rejects = assert.rejects(call, (error) => error === failure);
@@ -250,12 +276,10 @@ test("the caller's abort is not retried", async () => {
 		(request) =>
 			new Promise<Response>((_, reject) => {
 				calls++;
-				request.signal.addEventListener("abort", () =>
-					reject(request.signal.reason)
-				);
+				request.signal.addEventListener("abort", () => reject(request.signal.reason));
 			}),
 		retry({ attempts: 3, backoff, shouldRetry: retryableTransportError, clock }),
-		{ clock }
+		{ clock },
 	)(new Request("https://api.test/things", { signal: controller.signal }));
 
 	const rejects = assert.rejects(call, /caller gave up/);
@@ -277,8 +301,11 @@ test("a deadline aborts the request that is in flight", async () => {
 					reject(request.signal.reason);
 				});
 			}),
-		stack(retry({ attempts: 1, backoff, shouldRetry: retryableTransportError, clock }), timeout(2_000, { clock })),
-		{ clock }
+		stack(
+			retry({ attempts: 1, backoff, shouldRetry: retryableTransportError, clock }),
+			timeout(2_000, { clock }),
+		),
+		{ clock },
 	)(new Request("https://api.test/things"));
 
 	const rejects = assert.rejects(call, TimeoutError);
@@ -304,7 +331,7 @@ test("a policy in between sees the retryable response as a failure", async () =>
 				return true;
 			},
 		}),
-		{ clock }
+		{ clock },
 	)(new Request("https://api.test/things"));
 
 	await clock.runAll();
@@ -324,9 +351,9 @@ test("byRequest picks the policy for each request", async () => {
 		byRequest((request) =>
 			request.url.includes("/payments")
 				? retry({ attempts: 1, backoff, shouldRetry: retryableTransportError, clock })
-				: retry({ attempts: 3, backoff, shouldRetry: retryableTransportError, clock })
+				: retry({ attempts: 3, backoff, shouldRetry: retryableTransportError, clock }),
 		),
-		{ clock }
+		{ clock },
 	);
 
 	await send500(new Request("https://api.test/payments/1"));
@@ -360,9 +387,9 @@ test("retryableApiError recognises the templates' errors by shape", () => {
 		retryableApiError(
 			new TransportError("aborted", {
 				cause: new DOMException("aborted", "AbortError"),
-			})
+			}),
 		),
-		false
+		false,
 	);
 	assert.equal(retryableApiError(new HttpError(503)), true);
 	assert.equal(retryableApiError(new HttpError(409)), false);
@@ -381,26 +408,19 @@ test("parseRetryAfter reads both forms and refuses the rest", () => {
 test("retryableTransportError separates a failure from a refusal", () => {
 	assert.equal(
 		retryableTransportError(new RetryableResponseError(new Response(null, { status: 503 }))),
-		true
+		true,
 	);
 	assert.equal(retryableTransportError(new TimeoutError({ ms: 1, elapsed: 1 })), true);
 	assert.equal(retryableTransportError(new Error("connection reset")), true);
 	assert.equal(
-		retryableTransportError(
-			new CircuitOpenError({ openedAt: 0, retryAt: 1_000 })
-		),
-		false
+		retryableTransportError(new CircuitOpenError({ openedAt: 0, retryAt: 1_000 })),
+		false,
 	);
 	assert.equal(
-		retryableTransportError(
-			new BulkheadFullError({ concurrency: 1, queued: 0 })
-		),
-		false
+		retryableTransportError(new BulkheadFullError({ concurrency: 1, queued: 0 })),
+		false,
 	);
-	assert.equal(
-		retryableTransportError(new DOMException("aborted", "AbortError")),
-		false
-	);
+	assert.equal(retryableTransportError(new DOMException("aborted", "AbortError")), false);
 });
 
 test("a slow GET is hedged, and the first answer is the one returned", async () => {
@@ -454,16 +474,20 @@ test("a body small enough to keep is sent again byte for byte", async () => {
 		return new Response(null, { status: bodies.length < 2 ? 503 : 200 });
 	};
 
-	const call = transport(send, retry({
-		attempts: 3,
-		backoff,
-		shouldRetry: retryableTransportError,
-		clock,
-	}), { clock })(
+	const call = transport(
+		send,
+		retry({
+			attempts: 3,
+			backoff,
+			shouldRetry: retryableTransportError,
+			clock,
+		}),
+		{ clock },
+	)(
 		new Request("https://api.test/things", {
 			method: "PUT",
 			body: JSON.stringify({ id: 1 }),
-		})
+		}),
 	);
 
 	await clock.runAll();
@@ -491,7 +515,7 @@ test("a body too large to keep is sent once, and sent whole", async () => {
 			shouldRetry: retryableTransportError,
 			clock,
 		}),
-		{ clock, maxReplayBytes: 1_024 }
+		{ clock, maxReplayBytes: 1_024 },
 	)(new Request("https://api.test/things", { method: "PUT", body }));
 
 	assert.deepEqual(received, [4_096]);
@@ -502,12 +526,16 @@ test("a bodyless request needs nothing kept", async () => {
 	const clock = new VirtualClock();
 	const { send, sent } = replies(() => new Response(null, { status: 503 }));
 
-	const call = transport(send, retry({
-		attempts: 2,
-		backoff,
-		shouldRetry: retryableTransportError,
-		clock,
-	}), { clock, maxReplayBytes: 0 })(new Request("https://api.test/things"));
+	const call = transport(
+		send,
+		retry({
+			attempts: 2,
+			backoff,
+			shouldRetry: retryableTransportError,
+			clock,
+		}),
+		{ clock, maxReplayBytes: 0 },
+	)(new Request("https://api.test/things"));
 
 	await clock.runAll();
 	await call;
@@ -545,20 +573,20 @@ test("a body that declares itself too large is never read", async () => {
 			clock,
 			maxReplayBytes: 1_024,
 			onEvent: (event) => events.push(event),
-		}
+		},
 	)(
 		new Request("https://api.test/things", {
 			method: "PUT",
 			body,
 			headers: { "content-length": "999999" },
 			duplex: "half",
-		} as RequestInit)
+		} as RequestInit),
 	);
 
 	assert.equal(response.status, 503);
 	assert.deepEqual(
 		events.map(({ call: _call, ...rest }) => rest),
-		[{ type: "body-too-large", limit: 1_024, declared: 999_999 }]
+		[{ type: "body-too-large", limit: 1_024, declared: 999_999 }],
 	);
 
 	// Read once by the transport it was handed to, never by us.
@@ -583,20 +611,20 @@ test("a declaration under the ceiling is still measured, not trusted", async () 
 			shouldRetry: retryableTransportError,
 			clock,
 		}),
-		{ clock, maxReplayBytes: 100, onEvent: (event) => events.push(event) }
+		{ clock, maxReplayBytes: 100, onEvent: (event) => events.push(event) },
 	)(
 		new Request("https://api.test/things", {
 			method: "PUT",
 			body: "x".repeat(500),
 			headers: { "content-length": "10" },
-		})
+		}),
 	);
 
 	assert.equal(response.status, 503);
 	assert.deepEqual(sizes, [500]);
 	assert.deepEqual(
 		events.map((event) => event.type),
-		["body-too-large"]
+		["body-too-large"],
 	);
 });
 
@@ -618,11 +646,11 @@ test("a size given by hand overrides the header", async () => {
 			maxReplayBytes: 1_024,
 			bodySize: () => 8_000,
 			onEvent: (event) => events.push(event),
-		}
+		},
 	)(new Request("https://api.test/things", { method: "PUT", body: "small" }));
 
 	assert.deepEqual(
 		events.map((event) => event.type),
-		["body-too-large"]
+		["body-too-large"],
 	);
 });

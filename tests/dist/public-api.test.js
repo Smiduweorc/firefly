@@ -1,7 +1,7 @@
 // Consumes the build output the way an installed package is consumed: by
 // package name, so the "exports" map resolves each entry point, and the
 // emitted specifiers and the published surface all get exercised. Run with
-// `npm run test:dist`, which builds first.
+// `bun run test:dist`, which builds first.
 
 import assert from "node:assert/strict";
 import { access } from "node:fs/promises";

@@ -1,7 +1,7 @@
-import { systemClock, type Clock } from "./clock.js";
+import { type Clock, systemClock } from "./clock.js";
 import { RateLimitError } from "./errors.js";
-import { emit, type EventSink } from "./events.js";
-import { tag, type Action, type Policy, type Wrapped } from "./policy.js";
+import { type EventSink, emit } from "./events.js";
+import { type Action, type Policy, tag, type Wrapped } from "./policy.js";
 
 /** Configuration for a {@link RateLimiter}. */
 export interface RateLimiterOptions {
@@ -74,7 +74,7 @@ export class RateLimiter {
 				await this.take(outer);
 				return action(outer);
 			},
-		"rate-limiter"
+		"rate-limiter",
 	);
 
 	/**
@@ -166,7 +166,7 @@ export class RateLimiter {
 
 		this.#tokens = Math.min(
 			this.#options.capacity,
-			this.#tokens + (elapsed / 1000) * this.#options.perSecond
+			this.#tokens + (elapsed / 1000) * this.#options.perSecond,
 		);
 		this.#updated = now;
 	}

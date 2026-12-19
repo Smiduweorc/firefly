@@ -1,8 +1,8 @@
 import type { Backoff } from "./backoff.js";
 import { budgetUntil } from "./call.js";
-import { systemClock, type Clock } from "./clock.js";
-import { emit, type EventSink } from "./events.js";
-import { tag, type Action, type Policy, type Wrapped } from "./policy.js";
+import { type Clock, systemClock } from "./clock.js";
+import { type EventSink, emit } from "./events.js";
+import { type Action, type Policy, tag, type Wrapped } from "./policy.js";
 import type { RetryBudget } from "./retry-budget.js";
 
 /** Whether a failure is worth repeating. */
@@ -72,7 +72,8 @@ export interface RetryOptions {
 export function retry(options: RetryOptions): Policy {
 	const clock = options.clock ?? systemClock;
 
-	const policy: Policy = <T>(action: Action<T>): Wrapped<T> =>
+	const policy: Policy =
+		<T>(action: Action<T>): Wrapped<T> =>
 		async (signal?: AbortSignal): Promise<T> => {
 			const outer = signal ?? new AbortController().signal;
 			const started = clock.now();

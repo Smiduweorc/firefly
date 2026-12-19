@@ -2,19 +2,19 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+	type Action,
 	Bulkhead,
 	CircuitBreaker,
 	constant,
 	hedge,
 	kindOf,
+	type Policy,
 	RateLimiter,
 	retry,
 	retryAnything,
 	stack,
 	tag,
 	timeout,
-	type Action,
-	type Policy,
 } from "../index.js";
 
 function label(order: string[], name: string): Policy {
@@ -32,11 +32,7 @@ function label(order: string[], name: string): Policy {
 test("composes left to right, outermost first", async () => {
 	const order: string[] = [];
 
-	const policy = stack(
-		label(order, "outer"),
-		label(order, "middle"),
-		label(order, "inner")
-	);
+	const policy = stack(label(order, "outer"), label(order, "middle"), label(order, "inner"));
 
 	await policy(async () => {
 		order.push("work");
@@ -99,37 +95,45 @@ test("accepts the order the package recommends", () => {
 			breaker.policy,
 			new RateLimiter({ capacity: 1, perSecond: 1 }).policy,
 			new Bulkhead({ concurrency: 1 }).policy,
-			timeout(1_000)
-		)
+			timeout(1_000),
+		),
 	);
 });
 
 test("an unlabelled policy is passed through without an opinion", () => {
-	const mine: Policy = <T>(action: Action<T>) => (signal?: AbortSignal) =>
-		action(signal ?? new AbortController().signal);
+	const mine: Policy =
+		<T>(action: Action<T>) =>
+		(signal?: AbortSignal) =>
+			action(signal ?? new AbortController().signal);
 
 	assert.equal(kindOf(mine), undefined);
 	assert.doesNotThrow(() => stack(timeout(1), mine, timeout(2)));
 });
 
 test("labelling your own policy holds it to the same order", () => {
-	const mine: Policy = <T>(action: Action<T>) => (signal?: AbortSignal) =>
-		action(signal ?? new AbortController().signal);
+	const mine: Policy =
+		<T>(action: Action<T>) =>
+		(signal?: AbortSignal) =>
+			action(signal ?? new AbortController().signal);
 
 	assert.equal(kindOf(tag(mine, "circuit-breaker")), "circuit-breaker");
-	assert.throws(() => stack(mine, retry({
-		attempts: 1,
-		backoff: constant(0),
-		shouldRetry: retryAnything,
-	})), TypeError);
+	assert.throws(
+		() =>
+			stack(
+				mine,
+				retry({
+					attempts: 1,
+					backoff: constant(0),
+					shouldRetry: retryAnything,
+				}),
+			),
+		TypeError,
+	);
 });
 
 test("stack.unchecked composes the arrangement you meant", async () => {
 	const order: string[] = [];
-	const composed = stack.unchecked(
-		timeout(1_000),
-		label(order, "inner")
-	);
+	const composed = stack.unchecked(timeout(1_000), label(order, "inner"));
 
 	assert.equal(await composed(async () => "ok")(), "ok");
 	assert.deepEqual(order, ["enter inner", "leave inner"]);

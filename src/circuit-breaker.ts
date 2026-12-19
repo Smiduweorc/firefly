@@ -1,7 +1,7 @@
-import { systemClock, type Clock } from "./clock.js";
+import { type Clock, systemClock } from "./clock.js";
 import { CircuitOpenError } from "./errors.js";
-import { emit, type EventSink } from "./events.js";
-import { tag, type Action, type Policy, type Wrapped } from "./policy.js";
+import { type EventSink, emit } from "./events.js";
+import { type Action, type Policy, tag, type Wrapped } from "./policy.js";
 
 /** What a breaker will do with the next call. */
 export type CircuitState = "closed" | "open" | "half-open";
@@ -87,9 +87,7 @@ export interface WindowedBreakerOptions extends CircuitBreakerBase {
  * Configuration for a {@link CircuitBreaker}: a run of consecutive failures,
  * or a rate over a window, and never both.
  */
-export type CircuitBreakerOptions =
-	| ConsecutiveBreakerOptions
-	| WindowedBreakerOptions;
+export type CircuitBreakerOptions = ConsecutiveBreakerOptions | WindowedBreakerOptions;
 
 const FAILED = 1;
 const SLOW = 2;
@@ -166,8 +164,7 @@ export class CircuitBreaker {
 			return this.#failures;
 		}
 
-		return this.#recent().filter((entry) => (entry.outcome & FAILED) !== 0)
-			.length;
+		return this.#recent().filter((entry) => (entry.outcome & FAILED) !== 0).length;
 	}
 
 	/** Calls remembered in the window, or `0` for a breaker counting consecutive failures. */
@@ -202,7 +199,7 @@ export class CircuitBreaker {
 				this.#succeeded(admission, this.#clock.now() - startedAt, outer);
 				return result;
 			},
-		"circuit-breaker"
+		"circuit-breaker",
 	);
 
 	#admit(signal: AbortSignal): Admission {
@@ -262,12 +259,7 @@ export class CircuitBreaker {
 		}
 	}
 
-	#failed(
-		error: unknown,
-		admission: Admission,
-		elapsed: number,
-		signal: AbortSignal
-	): void {
+	#failed(error: unknown, admission: Admission, elapsed: number, signal: AbortSignal): void {
 		if (this.#options.isFailure && !this.#options.isFailure(error)) {
 			if (admission.trial && admission.generation === this.#generation) {
 				this.#trials--;
@@ -302,10 +294,7 @@ export class CircuitBreaker {
 			return;
 		}
 
-		const slow =
-			window.slowerThan !== undefined && elapsed >= window.slowerThan
-				? SLOW
-				: 0;
+		const slow = window.slowerThan !== undefined && elapsed >= window.slowerThan ? SLOW : 0;
 
 		this.#window.push({ outcome: outcome | slow, at: this.#clock.now() });
 		this.#recent();
@@ -326,8 +315,7 @@ export class CircuitBreaker {
 
 		while (
 			this.#window.length > 0 &&
-			(this.#window.length > window.size ||
-				(this.#window[0] as Entry).at < oldest)
+			(this.#window.length > window.size || (this.#window[0] as Entry).at < oldest)
 		) {
 			this.#window.shift();
 		}
@@ -349,9 +337,7 @@ export class CircuitBreaker {
 			return false;
 		}
 
-		const failed = entries.filter(
-			(entry) => (entry.outcome & FAILED) !== 0
-		).length;
+		const failed = entries.filter((entry) => (entry.outcome & FAILED) !== 0).length;
 
 		if (failed / recorded >= window.failureRate) {
 			return true;

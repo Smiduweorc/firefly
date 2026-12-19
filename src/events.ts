@@ -85,7 +85,7 @@ type Body<E> = E extends unknown ? Omit<E, "call"> : never;
 export function emit(
 	sink: EventSink | undefined,
 	signal: AbortSignal,
-	body: Body<FireflyEvent>
+	body: Body<FireflyEvent>,
 ): void {
 	if (!sink) {
 		return;

@@ -1,8 +1,8 @@
 import { inherit, remaining } from "./call.js";
-import { systemClock, type Clock } from "./clock.js";
-import { emit, type EventSink } from "./events.js";
+import { type Clock, systemClock } from "./clock.js";
 import { TimeoutError } from "./errors.js";
-import { tag, type Action, type Policy, type Wrapped } from "./policy.js";
+import { type EventSink, emit } from "./events.js";
+import { type Action, type Policy, tag, type Wrapped } from "./policy.js";
 import { cancelled, derive } from "./signal.js";
 
 /** Configuration for {@link timeout}. */
@@ -29,7 +29,8 @@ export interface TimeoutOptions {
 export function timeout(ms: number, options: TimeoutOptions = {}): Policy {
 	const clock = options.clock ?? systemClock;
 
-	const policy: Policy = <T>(action: Action<T>): Wrapped<T> =>
+	const policy: Policy =
+		<T>(action: Action<T>): Wrapped<T> =>
 		async (signal?: AbortSignal): Promise<T> => {
 			const outer = signal ?? new AbortController().signal;
 			const attempt = derive(outer);
@@ -55,7 +56,7 @@ export function timeout(ms: number, options: TimeoutOptions = {}): Policy {
 				},
 				// The attempt settled first, so the timer was cancelled and this
 				// promise has nothing left to say.
-				(): Promise<never> => new Promise<never>(() => {})
+				(): Promise<never> => new Promise<never>(() => {}),
 			);
 
 			try {

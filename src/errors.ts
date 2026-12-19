@@ -64,9 +64,7 @@ export class BulkheadFullError extends FireflyError {
 	readonly queued: number;
 
 	constructor(init: { concurrency: number; queued: number }) {
-		super(
-			`Bulkhead is full: ${init.concurrency} in flight, ${init.queued} queued`
-		);
+		super(`Bulkhead is full: ${init.concurrency} in flight, ${init.queued} queued`);
 		this.concurrency = init.concurrency;
 		this.queued = init.queued;
 	}
