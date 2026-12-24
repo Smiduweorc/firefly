@@ -76,7 +76,7 @@ changelog="$(bunx git-cliff --config cliff.toml --unreleased --strip all)"
 git tag -a "$tag" -m "Release $tag" -m "$changelog"
 
 echo "Tagged $tag. Push with: git push && git push --tags"
-# The template ships publish.yml commented out, so look for a live trigger.
-if grep -qs '^on:' .github/workflows/publish.yml; then
+# The template ships it as publish.yml.example, so it may not be enabled.
+if [ -f .github/workflows/publish.yml ]; then
 	echo "Then stage it: gh workflow run publish.yml -f tag=$tag, and approve on npmjs.com with 2FA"
 fi
