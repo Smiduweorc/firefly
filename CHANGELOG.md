@@ -14,6 +14,7 @@ All notable changes to this project will be documented in this file.
 ### Miscellaneous Tasks
 
 - Pin github actions to commit shas
+- [**breaking**] Bumped ts and corrected tests
 
 ### Styling
 
