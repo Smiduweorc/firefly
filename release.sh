@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 #
-# Bumps the version in package.json, regenerates CHANGELOG.md from the commit
-# history, commits, and creates an annotated tag whose message is the changelog
-# for the new version.
+# Runs lint and tests, bumps the version in package.json, regenerates CHANGELOG.md
+# from the commit history, commits, and creates an annotated tag whose message
+# is the changelog for the new version.
 #
 # Usage: ./release.sh v[X.Y.Z]
 #   e.g. ./release.sh v1.2.0
 #
+# Env: RELEASE_BRANCH    branch releases must be cut from (default: master)
+#
 # Afterwards, push with: git push && git push --tags
 
 set -euo pipefail
+
+RELEASE_BRANCH="${RELEASE_BRANCH:-master}"
 
 if [ -z "${1:-}" ]; then
 	echo "Please provide a tag."
@@ -25,6 +29,12 @@ if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
 	exit 1
 fi
 
+branch="$(git rev-parse --abbrev-ref HEAD)"
+if [ "$branch" != "$RELEASE_BRANCH" ]; then
+	echo "Error: must release from '$RELEASE_BRANCH' (on '$branch')."
+	exit 1
+fi
+
 # Refuse to release from a dirty tree so the version bump is the only change.
 if [ -n "$(git status --porcelain)" ]; then
 	echo "Error: working tree is not clean. Commit or stash changes first."
@@ -37,6 +47,10 @@ if git rev-parse "$tag" >/dev/null 2>&1; then
 fi
 
 echo "Preparing $tag..."
+
+bun run lint
+bun run typecheck
+bun run test
 
 # This script owns the commit and tag, so bun must not create its own.
 bun pm version "$version" --no-git-tag-version --allow-same-version >/dev/null
