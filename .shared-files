@@ -1,0 +1,6 @@
+# Files copied from other repos, checked by scripts/check-shared.sh.
+# Fields: source repo, kind, path there, path here.
+staefweorc/black-garden-ants file shared/check-shared.sh scripts/check-shared.sh
+staefweorc/black-garden-ants file src/core/cliff.toml cliff.toml
+staefweorc/npmPackageTemplate file release.sh release.sh
+staefweorc/npmPackageTemplate file lefthook.yml lefthook.yml
