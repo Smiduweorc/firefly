@@ -1,7 +1,7 @@
 {
 	// .jsonc on purpose: Biome treats a comment in biome.json as a parse error and
 	// silently falls back to defaults.
-	"$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
 	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
 	"files": {
 		"includes": [
